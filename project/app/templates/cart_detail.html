@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Your Cart</h2>
+{% if cart_items %}
+<table class="table">
+  <thead>
+    <tr>
+      <th>Product</th>
+      <th>Quantity</th>
+      <th>Price</th>
+      <th>Line total</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for item in cart_items %}
+    <tr>
+      <td>{{ item.product.title }}</td>
+      <td>
+        <form method="post" action="{% url 'app:cart_update' item.product.id %}">
+          {% csrf_token %}
+          <input type="number" name="quantity" value="{{ item.quantity }}" min="0"
+            style="width:80px;display:inline-block;">
+          <!-- <button class="btn btn-sm btn-secondary">Update</button> -->
+        </form>
+      </td>
+      <td>₹ {{ item.product.price }}</td>
+      <td>₹ {{ item.line_total }}</td>
+      <td>
+        <!-- <a class="btn btn-sm btn-danger" href="{% url 'app:cart_remove' item.product.id %}">Remove</a> -->
+
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+
+<form action="{% url 'app:payment' %}" method="post">
+  {% csrf_token%}
+  <h1>Total Amount :</h1>
+  <p class="card-text">{{total}}</p>
+  <input type="number" name="amount" value="{{total}}" hidden>
+  <button class="btn btn-primary"> Pay </button>
+</form>
+{% if payment %}
+<form action="{% url 'payment-status' %}" method="post">
+  {% csrf_token %}
+  <script src="https://checkout.razorpay.com/v1/checkout.js" data-key="rzp_test_pr99iascS1WRtU"
+    data-amount="{{ payment.amount }}" data-currency="{{ payment.currency }}" data-order_id="{{ payment.id }}"
+    data-buttontext="Pay with Razorpay" data-name="Neeraj Ecom" data-description="Thanku for visiting My Site"
+    data-image="https://example.com/your_logo.jpg" data-prefill.name="Neeraj Kumar"
+    data-prefill.email="Neeraj.Patel@gmail.com" data-theme.color="#2520adff"></script>
+  <input type="hidden" custom="Hidden Element" name="hidden">
+</form>
+{% endif %}
+
+
+
+
+
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}
